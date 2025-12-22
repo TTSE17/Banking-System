@@ -9,9 +9,8 @@ public class EmailNotifier : INotificationObserver
         _email = email;
     }
 
-    public void Update(string message)
+    public void Update(int accountId, string message)
     {
-        Console.WriteLine($"Sending email to {_email}: {message}");
-        // Actual email sending logic would go here
+        Console.WriteLine($"Sending EMAIL ({_email}) to account {accountId}: {message}");
     }
 }

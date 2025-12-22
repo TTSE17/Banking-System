@@ -2,5 +2,5 @@
 
 public interface INotificationObserver
 {
-    void Update(string message);
+    void Update(int accountId, string message);
 }

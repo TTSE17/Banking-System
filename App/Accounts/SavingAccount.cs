@@ -12,7 +12,7 @@ public class SavingAccount : Account
     public override void Deposit(decimal amount)
     {
         if (Status != AccountStatus.Active)
-            throw new BusinessRuleException("Accounts is not active",400);
+            throw new BusinessRuleException("Accounts is not active", 400);
 
         Balance += amount;
     }
@@ -22,10 +22,10 @@ public class SavingAccount : Account
         if (Status != AccountStatus.Active)
             throw new BusinessRuleException("Accounts is not active", 400);
 
-        if (Balance < amount)
+        if (Balance < Math.Abs(amount))
             throw new BusinessRuleException("Insufficient funds", 400);
 
-        Balance -= amount;
+        Balance -= Math.Abs(amount);
     }
 
     public override decimal GetBalance() => Balance;

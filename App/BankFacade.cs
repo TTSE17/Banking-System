@@ -4,13 +4,13 @@
     {
         private readonly AccountManager _accountManager = new();
         private readonly TransactionProcessor _transactionProcessor = new();
-        private readonly NotificationService _notificationService = new();
+        private readonly NotificationService2 _notificationService2 = new();
 
         // public AccountComponent CreateSavingsAccount(string customerId, decimal initialDeposit)
         // {
         //     // var account = _accountManager.CreateSavingsAccount(customerId, initialDeposit);
         //
-        //     // _notificationService.SendNotification(
+        //     // _notificationService2.SendNotification(
         //     //     customerId,
         //     //     $"Savings account created: {account.AccountNumber}"
         //     // );
@@ -23,7 +23,7 @@
             var success = _transactionProcessor.ProcessDeposit(accountNumber, amount);
             if (success)
             {
-                _notificationService.SendNotification(
+                _notificationService2.SendNotification(
                     GetCustomerId(accountNumber),
                     $"Deposit of {amount:C} processed to account {accountNumber}"
                 );
@@ -37,7 +37,7 @@
             var success = _transactionProcessor.ProcessWithdrawal(accountNumber, amount);
             if (success)
             {
-                _notificationService.SendNotification(
+                _notificationService2.SendNotification(
                     GetCustomerId(accountNumber),
                     $"Withdrawal of {amount:C} processed from account {accountNumber}"
                 );
@@ -51,11 +51,11 @@
             var success = _transactionProcessor.ProcessTransfer(fromAccount, toAccount, amount);
             if (success)
             {
-                _notificationService.SendNotification(
+                _notificationService2.SendNotification(
                     GetCustomerId(fromAccount),
                     $"Transfer of {amount:C} from {fromAccount} to {toAccount}"
                 );
-                _notificationService.SendNotification(
+                _notificationService2.SendNotification(
                     GetCustomerId(toAccount),
                     $"Received {amount:C} from {fromAccount}"
                 );
@@ -111,7 +111,7 @@
         }
     }
 
-    internal class NotificationService
+    internal class NotificationService2
     {
         public void SendNotification(string recipient, string message)
         {

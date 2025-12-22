@@ -6,7 +6,8 @@ public class NotificationSubject
 
     public void Attach(INotificationObserver observer)
     {
-        _observers.Add(observer);
+        if (!_observers.Contains(observer))
+            _observers.Add(observer);
     }
 
     public void Detach(INotificationObserver observer)
@@ -14,11 +15,11 @@ public class NotificationSubject
         _observers.Remove(observer);
     }
 
-    public void Notify(string message)
+    public void Notify(int accountId, string message)
     {
         foreach (var observer in _observers)
         {
-            observer.Update(message);
+            observer.Update(accountId, message);
         }
     }
 }

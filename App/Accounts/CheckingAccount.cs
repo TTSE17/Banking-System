@@ -18,10 +18,10 @@ public class CheckingAccount : Account
 
     public override void Withdraw(decimal amount)
     {
-        if (Balance - amount < -OverdraftLimit)
+        if (Balance - Math.Abs(amount) < -OverdraftLimit)
             throw new BusinessRuleException("Exceeds overdraft limit",400);
 
-        Balance -= amount;
+        Balance -= Math.Abs(amount);
     }
 
     public override decimal GetBalance() => Balance;

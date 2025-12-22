@@ -1,18 +1,20 @@
-﻿namespace App.Transactions;
+﻿using App.Accounts;
 
-public class AutoApprovalHandler(decimal autoApprovalLimit) : ApprovalHandler
+namespace App.Transactions;
+
+public class AutoApprovalHandler : ApprovalHandler
 {
+    private const decimal AutoApprovalLimit = 550000;
+
     public override bool ProcessTransaction(Transaction transaction)
     {
-        if (transaction.Amount > autoApprovalLimit) return NextHandler?.ProcessTransaction(transaction) ?? false;
-        
-        transaction.Status = TransactionStatus.Approved;
-        
-        transaction.ApprovedBy = "System";
-        
-        Console.WriteLine($"Transaction auto-approved: {transaction.Id}");
-        
-        return true;
+        if (transaction.Amount > AutoApprovalLimit)
+            return NextHandler?.ProcessTransaction(transaction) ?? false;
 
+        transaction.Status = TransactionStatus.Approved;
+
+        transaction.ApprovedBy = "Auto-Approval";
+
+        return true;
     }
 }

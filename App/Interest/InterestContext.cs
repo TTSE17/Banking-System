@@ -9,8 +9,8 @@ public class InterestContext(IInterestStrategy strategy)
         _strategy = strategy;
     }
 
-    public decimal CalculateInterest(decimal principal, decimal rate, TimeSpan timePeriod)
+    public decimal CalculateInterest(decimal principal, decimal rate, DateTime startDate, DateTime endDate)
     {
-        return _strategy.CalculateInterest(principal, rate, timePeriod);
+        return _strategy.CalculateInterest(principal, rate, startDate, endDate);
     }
 }

@@ -9,9 +9,8 @@ public class SmsNotifier : INotificationObserver
         _phoneNumber = phoneNumber;
     }
 
-    public void Update(string message)
+    public void Update(int accountId, string message)
     {
-        Console.WriteLine($"Sending SMS to {_phoneNumber}: {message}");
-        // Actual SMS sending logic would go here
+        Console.WriteLine($"Sending SMS ({_phoneNumber}) to account {accountId}: {message}");
     }
 }

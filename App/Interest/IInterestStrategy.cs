@@ -2,5 +2,6 @@
 
 public interface IInterestStrategy
 {
-    decimal CalculateInterest(decimal principal, decimal rate, TimeSpan timePeriod);
+    // P is the Principal (initial amount)
+    decimal CalculateInterest(decimal principal, decimal rate,  DateTime startDate, DateTime endDate);
 }

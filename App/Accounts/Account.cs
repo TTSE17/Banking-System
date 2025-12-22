@@ -1,5 +1,6 @@
-﻿using System.ComponentModel.DataAnnotations;
-using System.ComponentModel.DataAnnotations.Schema;
+﻿using System.ComponentModel.DataAnnotations.Schema;
+using App.Data;
+using App.Notifications;
 
 namespace App.Accounts;
 
@@ -11,17 +12,19 @@ public abstract class Account
 
     public decimal Balance { get; set; }
 
-    [StringLength(33)] public string Owner { get; set; } = null!;
+    public int UserId { get; set; }
+    [ForeignKey("UserId")] public User User { get; set; } = null!;
 
     public DateTime CreatedAt { get; set; } = DateTime.Now;
 
     public AccountStatus Status { get; set; } = AccountStatus.Active;
 
-
     // Composite pattern properties
     public int? ParentAccountId { get; set; }
 
     [ForeignKey(nameof(ParentAccountId))] public AccountComposite? ParentAccount { get; set; }
+
+    public NotificationSubject NotificationSubject = new();
 
     public abstract void Deposit(decimal amount);
 

@@ -1,21 +1,60 @@
 ﻿using App.Accounts;
 using App.Data;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Caching.Memory;
 
 namespace App.Repositories;
 
-public class AccountRepository(AppDbContext context)
+public interface IAccountRepository
 {
+    Task<Account?> GetByIdAsync(int id);
+
+    Task<Account?> GetByAccountNumberAsync(int accountNumber);
+
+    Task<bool> IsAccountForUser(int userId, int accountId);
+
+    Task<List<Account>> GetAllAsync();
+
+    Task<AccountComposite?> GetCompositeWithChildrenAsync(int compositeId);
+
+    Task<List<Account>> GetChildAccountsAsync(int parentId);
+
+    Task<Account> CreateAsync(Account account);
+
+    Task UpdateAsync(Account account);
+
+    Task DeleteAsync(int id);
+
+    Task<List<Account>> GetAllLeafAccountsAsync();
+
+    Task<List<AccountComposite>> GetAllCompositesAsync();
+}
+
+public class AccountRepository(AppDbContext context, IMemoryCache cache) : IAccountRepository
+{
+    private const string AccountCacheKey = "Account";
+
     public async Task<Account?> GetByIdAsync(int id)
     {
-        var accountComposite = await GetCompositeWithChildrenAsync(id);
+        return await cache.GetOrCreate(AccountCacheKey + $":{id}", async entry =>
+        {
+            // Console.WriteLine("GetByIdAsync Called");
 
-        if (accountComposite != null)
-            return accountComposite;
+            entry.AbsoluteExpirationRelativeToNow = TimeSpan.FromMinutes(30);
 
-        return await context.Accounts.AsNoTracking()
-            // .Include(a => a.ParentAccount)
-            .FirstOrDefaultAsync(a => a.Id == id);
+            entry.Size = 1;
+
+            var accountComposite = await GetCompositeWithChildrenAsync(id);
+
+            if (accountComposite != null)
+                return accountComposite;
+
+            var account = await context.Accounts.AsNoTracking()
+                // .Include(a => a.ParentAccount)
+                .FirstOrDefaultAsync(a => a.Id == id);
+
+            return account;
+        })!;
     }
 
     public async Task<Account?> GetByAccountNumberAsync(int accountNumber)
@@ -25,18 +64,19 @@ public class AccountRepository(AppDbContext context)
             .FirstOrDefaultAsync(a => a.Id == accountNumber);
     }
 
+    public async Task<bool> IsAccountForUser(int userId, int accountId)
+    {
+        var isFound = await context.Accounts.AsNoTracking()
+            .Where(a => a.Id == accountId && a.UserId == userId)
+            .AnyAsync();
+
+        return isFound;
+    }
+
     public async Task<List<Account>> GetAllAsync()
     {
         return await context.Accounts.AsNoTracking()
             // .Include(a => a.ParentAccount)
-            .ToListAsync();
-    }
-
-    public async Task<List<Account>> GetByHolderNameAsync(string holderName)
-    {
-        return await context.Accounts
-            .Where(a => a.Owner.Contains(holderName))
-            .Include(a => a.ParentAccount)
             .ToListAsync();
     }
 
@@ -59,7 +99,9 @@ public class AccountRepository(AppDbContext context)
     public async Task<Account> CreateAsync(Account account)
     {
         context.Accounts.Add(account);
+
         await context.SaveChangesAsync();
+
         return account;
     }
 
@@ -70,6 +112,8 @@ public class AccountRepository(AppDbContext context)
         context.Accounts.Update(account);
 
         await context.SaveChangesAsync();
+
+        cache.Remove(AccountCacheKey + $":{account.Id}");
     }
 
     public async Task DeleteAsync(int id)
@@ -90,6 +134,8 @@ public class AccountRepository(AppDbContext context)
             context.Accounts.Remove(account);
 
             await context.SaveChangesAsync();
+
+            cache.Remove(AccountCacheKey + $":{account.Id}");
         }
     }
 

@@ -1,16 +1,19 @@
-﻿namespace App.Transactions;
+﻿using App.Accounts;
 
-public class ManagerApprovalHandler(string managerId) : ApprovalHandler
+namespace App.Transactions;
+
+public class ManagerApprovalHandler : ApprovalHandler
 {
+    private const decimal ManagerApprovalLimit = 5000000;
+
     public override bool ProcessTransaction(Transaction transaction)
     {
-        // In real implementation, this would involve manager UI/notification
-
-        Console.WriteLine($"Transaction {transaction.Id} requires manager approval");
+        if (transaction.Amount > ManagerApprovalLimit)
+            return NextHandler?.ProcessTransaction(transaction) ?? false;
 
         transaction.Status = TransactionStatus.Approved;
 
-        transaction.ApprovedBy = managerId;
+        transaction.ApprovedBy = "Manager handler";
 
         return true;
     }
