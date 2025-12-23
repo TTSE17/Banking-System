@@ -11,7 +11,7 @@ public static class AuthenticationDependencyInjection
         IConfiguration configuration)
     {
         var jwtOptions = configuration.GetSection("JWT").Get<JwtOptions>()!;
-        
+
         services.AddSingleton(jwtOptions);
 
         services.AddAuthentication(options =>

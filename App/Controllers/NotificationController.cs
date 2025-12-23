@@ -1,12 +1,35 @@
 ﻿using App.Consts;
-using App.Exceptions;
+using App.Facades;
 using App.Notifications;
-using App.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 
 namespace App.Controllers;
 
+[ApiController]
+[Route("api/[controller]")]
+public class NotificationController(NotificationFacade facade) : BaseController
+{
+    [HttpPost("{id}/Add-Notifier")]
+    [Authorize(Roles = Roles.Customer)]
+    public async Task<IActionResult> AddNotifier(int id, NotifierType notifierType)
+    {
+        await facade.AddNotifier(UserId!.Value, id, notifierType);
+
+        return Ok();
+    }
+
+    [HttpPost("{id}/Remove-Notifier")]
+    [Authorize(Roles = Roles.Customer)]
+    public async Task<IActionResult> RemoveNotifier(int id, NotifierType notifierType)
+    {
+        await facade.RemoveNotifier(UserId!.Value, id, notifierType);
+
+        return Ok();
+    }
+}
+
+/*
 [ApiController]
 [Route("api/[controller]")]
 public class NotificationController(INotificationService notificationService, IAccountService accountService)
@@ -44,4 +67,4 @@ public class NotificationController(INotificationService notificationService, IA
 
         return Ok();
     }
-}
+}*/
