@@ -67,7 +67,7 @@ public class AccountService(
 
     public async Task<bool> IsAccountForUserAsync(int userId, int accountId)
     {
-        return await accountRepository.IsAccountForUser(accountId, userId);
+        return await accountRepository.IsAccountForUser(userId, accountId);
     }
 
     public async Task<Account> CreateAccountAsync(AccountCreationRequest request)

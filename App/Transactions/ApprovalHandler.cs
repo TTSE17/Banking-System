@@ -1,6 +1,4 @@
-﻿using App.Accounts;
-
-namespace App.Transactions;
+﻿namespace App.Transactions;
 
 public abstract class ApprovalHandler
 {

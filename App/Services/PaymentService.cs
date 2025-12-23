@@ -22,6 +22,7 @@ public class PaymentService : IPaymentService
     public void ProcessPayment(PaymentRequest request)
     {
         var method = request.PaymentMethod.ToString();
+        
         var processor = _processors.FirstOrDefault(p =>
             p.GetProcessorName().Equals(method, StringComparison.OrdinalIgnoreCase));
 

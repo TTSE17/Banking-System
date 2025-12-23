@@ -152,7 +152,7 @@ public class AccountController(IAccountService accountService, IOutputCacheStore
     }
 
     [HttpGet("AddChildToGroup/{parentId}/{childId}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Customer}")]
     public async Task<IActionResult> AddChildToCompositeAsync(int parentId, int childId)
     {
         await accountService.AddChildToCompositeAsync(parentId, childId);
@@ -163,7 +163,7 @@ public class AccountController(IAccountService accountService, IOutputCacheStore
     }
 
     [HttpGet("RemoveChildFromGroup/{parentId}/{childId}")]
-    [Authorize(Roles = Roles.Admin)]
+    [Authorize(Roles = $"{Roles.Admin},{Roles.Customer}")]
     public async Task<IActionResult> RemoveChildFromGroupAsync(int parentId, int childId)
     {
         await accountService.RemoveChildFromCompositeAsync(parentId, childId);

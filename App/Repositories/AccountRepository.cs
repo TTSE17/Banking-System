@@ -109,6 +109,8 @@ public class AccountRepository(AppDbContext context, IMemoryCache cache) : IAcco
     {
         // context.Entry(account).State = EntityState.Modified;
 
+        account.User = null!;
+
         context.Accounts.Update(account);
 
         await context.SaveChangesAsync();
